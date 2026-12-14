@@ -1,42 +1,52 @@
-# Putting the Xtrude Models site live on xtrudemodels.com
+# Putting the Xtrude Models site live on xtrudemodels.com (GitHub Pages)
 
-The `website` folder is the whole site: plain web pages (`index.html`, `about.html`, `services.html`, `quote.html`, `contact.html`, `thanks.html`, `404.html`) plus `assets/`. No build tools are needed to host it.
+The `website` folder is the whole site: plain web pages (`index.html`, `about.html`, `services.html`, `quote.html`, `contact.html`, `thanks.html`, `404.html`) plus `assets/`. No build tools are needed.
 
-Host: **Netlify**, free plan. It serves the site with free HTTPS and receives the quote and contact forms with no extra code (both forms carry Netlify's `data-netlify="true"` attribute). Form submissions are free and unlimited on Netlify's current plans. The quote form accepts one attached file, and a submission can be up to 8 MB.
+- **Hosting:** GitHub Pages, free. The workflow in `.github/workflows/pages.yml` publishes the `website` folder every time something is pushed to `main`.
+- **Forms:** FormSubmit (formsubmit.co), free, no account. Both forms email their submissions to info@xtrudemodels.com. The quote form can carry one attached file of up to 8 MB.
 
-Netlify calls each website a "project". Its screens change from time to time; if a label below differs, look for the nearest match.
+GitHub's screens change from time to time; if a label below differs, look for the nearest match.
 
-## 1. Upload the site (about 5 minutes)
-1. Create a free account at https://app.netlify.com/signup and log in.
-2. Unzip `xtrude-site.zip`. You get a `website` folder and this guide.
-3. Go to https://app.netlify.com/drop and drag the `website` folder onto the drop zone.
-4. Netlify gives the site a test address ending in `.netlify.app`. Open it and click through every page.
+## 1. Make the repo public
+GitHub Pages is free only for public repositories (a private one needs GitHub Pro). The site's files are not secret: every visitor's browser downloads them anyway.
 
-## 2. Turn on the forms
-1. In the project, open **Forms** and select **Enable form detection**.
-2. Netlify looks for forms from the next upload on, so upload once more: on the project overview, drag the `website` folder onto the **Production deploys** drop area. **Forms** should then list two forms, `quote` and `contact`.
-3. Open **Forms → Submission notifications**, add an **Email notification** for any form, and enter **info@xtrudemodels.com**.
-4. If info@xtrudemodels.com is not the address you log in to Netlify with, Netlify first emails that inbox a confirmation link. Click **Confirm** in that email, or no notifications are sent.
-5. Send a test quote from the `.netlify.app` address and check the inbox (and its spam folder the first time).
+On GitHub, open the `xtrude-models` repo → **Settings** → **General** → scroll to **Danger Zone** → **Change visibility** → **Make public**.
 
-Every submission, with any attached file, is also kept in Netlify under **Forms**.
+## 2. Turn on GitHub Pages
+1. In the repo: **Settings** → **Pages**.
+2. Under **Build and deployment → Source**, choose **GitHub Actions**.
+3. Open the **Actions** tab. If the "Publish site" run did not start by itself, select **Publish site → Run workflow**.
+4. When it shows a green tick, the site is at `https://alihussainkhamis.github.io/xtrude-models/`. (Until the custom domain is connected, the 404 page looks unstyled at this address; that is expected.)
 
 ## 3. Connect xtrudemodels.com (the domain stays at Squarespace)
-1. In Netlify: **Domain management → Add a domain**, enter `xtrudemodels.com`, and keep DNS at your current provider. Netlify adds `www.xtrudemodels.com` too. Next to the domain, **Pending DNS verification** shows the exact records Netlify wants; if they differ from the ones below, use Netlify's.
+1. In GitHub: **Settings → Pages → Custom domain**, enter `xtrudemodels.com`, select **Save**.
 2. In Squarespace: go to https://account.squarespace.com/domains, click **xtrudemodels.com**, then **DNS**.
-   - Delete the **Squarespace Defaults** records (the domain cannot point to another host while they are there).
-   - **Do not delete MX or TXT records** that your email uses (for example Google Workspace or Microsoft 365), or the info@ inbox will stop receiving mail.
-   - Add an **A** record: host `@`, data `75.2.60.5`.
-   - Add a **CNAME** record: host `www`, data your Netlify address, for example `something-123.netlify.app`.
-3. Wait for the change to spread: often under an hour, sometimes up to 48 hours. Netlify then turns on HTTPS by itself; if it hasn't after a day, open **Domain management → HTTPS** and select **Verify DNS configuration**.
+   - Delete the **Squarespace Defaults** records.
+   - **Do not delete MX or TXT records** that your email uses, or the info@ inbox will stop receiving mail.
+   - Add four **A** records, host `@`, one for each of: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`.
+   - Add a **CNAME** record: host `www`, data `alihussainkhamis.github.io`.
+3. Wait for the change to spread: often under an hour, sometimes up to 48 hours. Back in **Settings → Pages**, once the DNS check passes, tick **Enforce HTTPS** (the box may take a while to become available).
+4. Optional but recommended: in your GitHub account **Settings → Pages → Add a domain**, verify `xtrudemodels.com`, so nobody else can attach it to their own GitHub Pages site.
 
-## 4. Changing the site later
-- The easy way: ask Claude in the Xtrude project for the change. You get an updated `xtrude-site.zip`. Unzip it and drag the new `website` folder onto **Production deploys** in your Netlify project. The live site updates in about a minute.
-- Group several changes into one upload. On the free plan you get 300 credits a month: each upload (production deploy) uses 15, and visitors use some too (20 credits per GB of traffic, 2 per 10,000 requests). Form submissions are free. If the credits run out, Netlify pauses the site until the next month unless you move to a paid plan.
-- To undo an update, open **Deploys**, select the earlier deploy and choose **Publish deploy**. Rolling back uses no credits.
+## 4. Turn on the forms (once, after the site is live)
+1. Make sure the info@xtrudemodels.com mailbox exists and can receive mail.
+2. On the live site, send a test message from the **Contact** page.
+3. FormSubmit emails info@xtrudemodels.com an activation link. Click it. Nothing is delivered until you do.
+4. Send a test quote, with a small attached file, and check the inbox (and its spam folder the first time).
+5. Optional: the activation email also gives a random string that can replace the email address in the forms, which hides it from spam bots. If you want that, ask Claude to put it in `quote.html` and `contact.html` (the `action` of each form).
 
-For a developer:
-- Text, services, photos and contact details live in `xtrude-site-src/build.py` in the project files. Edit them there and run `python3 build.py` to regenerate the pages, then drag the updated folder onto **Production deploys** again.
+FormSubmit keeps no copy of submissions; the email is the record. Attached files arrive with the email.
+
+## 5. Changing the site later
+- Ask Claude for the change. Claude edits the files, commits and pushes to `main`, and the site updates by itself in a minute or two (watch the **Actions** tab).
+- To undo a change, revert its commit and push; the site republishes the earlier version.
+
+## 6. If you also set the site up on Netlify
+Each push to `main` would also publish there and use Netlify credits. Delete that Netlify project (**Manage → General → Delete project**) once GitHub Pages is live.
+
+## For a developer
+- Text, services, photos and contact details live in `xtrude-site-src/build.py` in the project files. Edit them there and run `python3 build.py` to regenerate the pages, then copy the output into `website/` and push.
 - To change a service photo: put a JPEG in `assets/img/`, point that service's `img` in the `SERVICES` list in `build.py` to it, and rebuild.
 - To change a "Sectors we serve" photo: replace its PNG in `photos-clean/sectors/` (same name), run `python3 prep_sectors.py` in `xtrude-site-src/` to add the Opal Green shading, then rebuild.
 - Colours and fonts are at the top of `assets/css/site.css` (Opal Green `#2B8C80` with off-white `#F6F4EE`, Oswald and Open Sans as in the company profile). Small text and buttons use the deeper `#237369` so they stay readable.
+- `website/CNAME` records the custom domain; with the Actions workflow, the setting in **Settings → Pages** is what counts.

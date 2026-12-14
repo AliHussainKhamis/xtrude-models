@@ -59,9 +59,12 @@
 <section class="band grey">
   <div class="wrap form-grid">
     <div class="card">
-      <form id="quote-form" name="quote" method="POST" action="thanks.html" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data" novalidate>
-        <input type="hidden" name="form-name" value="quote">
-        <p class="sr"><label>Leave this field empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <form id="quote-form" name="quote" method="POST" action="https://formsubmit.co/info@xtrudemodels.com" enctype="multipart/form-data" novalidate>
+        <input type="hidden" name="_subject" value="New quote request from xtrudemodels.com">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="hidden" name="_next" value="https://xtrudemodels.com/thanks.html">
+        <p class="sr"><label>Leave this field empty <input name="_honey" tabindex="-1" autocomplete="off"></label></p>
         <ol class="steps-bar" aria-label="Progress"><li class="on">Project</li><li>Details</li><li>Contact</li></ol>
 
         <fieldset class="step">
@@ -105,12 +108,6 @@
           <div class="step-nav"><button type="button" class="btn line" data-back>Back</button><button type="submit" class="btn">Send request</button></div>
         </fieldset>
       </form>
-      <div id="quote-done" class="done" hidden>
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7 12.2 3.4 3.4L17 9"/></svg>
-        <h2 tabindex="-1">Thank you<span data-name></span></h2>
-        <p style="margin-inline:auto">Your quote request is with our team. We will review it and get back to you<span data-via></span> soon.</p>
-        <a class="btn line" href="services.html">See what we make</a>
-      </div>
     </div>
     <aside class="aside on-teal" aria-label="What happens next">
       <h2>What happens next</h2>

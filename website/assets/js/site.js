@@ -215,8 +215,11 @@
     }
   }
 
-  /* ---------- forms (Netlify Forms on the live site) ---------- */
-  const LIVE = /(^|\.)xtrudemodels\.com$/i.test(location.hostname) || /\.netlify\.app$/i.test(location.hostname);
+  /* ---------- forms (sent through FormSubmit on the live site) ----------
+     Each form's action is https://formsubmit.co/<address or alias>.
+     The quote form posts there directly (so its file attachment goes too);
+     the contact form posts to FormSubmit's /ajax/ endpoint and stays on the page. */
+  const LIVE = /(^|\.)xtrudemodels\.com$/i.test(location.hostname) || /\.github\.io$/i.test(location.hostname) || /\.netlify\.app$/i.test(location.hostname);
   const MAX_FILE = 8 * 1024 * 1024;
 
   const messageFor = (c) => {
@@ -274,21 +277,38 @@
     form.addEventListener('change', handler);
   };
   const showStatus = (el, kind, msg) => { el.className = 'status show ' + kind; el.textContent = msg; };
+  const PREVIEW_MSG = 'This is a preview, so nothing was sent. Once the site is live on xtrudemodels.com, this form goes straight to the Xtrude Models team.';
+  // after a direct post, FormSubmit returns the visitor to thanks.html on whichever address they used
+  const setNext = (form) => {
+    const n = $('input[name="_next"]', form);
+    if (n) n.value = new URL('thanks.html', location.href).href;
+  };
+  const post = (form, statusEl) => {
+    if (!LIVE) { showStatus(statusEl, 'info', PREVIEW_MSG); return; }
+    const btn = $('button[type=submit]', form);
+    const label = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Sending…';
+    // if the visitor comes back with the Back button, the button works again
+    window.addEventListener('pageshow', () => { btn.disabled = false; btn.textContent = label; }, { once: true });
+    setNext(form);
+    form.submit();
+  };
   const send = async (form, statusEl, onOk) => {
-    if (!LIVE) {
-      showStatus(statusEl, 'info', 'This is a preview, so nothing was sent. Once the site is live on xtrudemodels.com, this form goes straight to the Xtrude Models team.');
-      return;
-    }
+    if (!LIVE) { showStatus(statusEl, 'info', PREVIEW_MSG); return; }
     const btn = $('button[type=submit]', form);
     const label = btn.textContent;
     btn.disabled = true; btn.textContent = 'Sending…';
     try {
-      const data = new FormData(form);
-      const hasFile = !!$('input[type=file]', form);
-      const res = await fetch('/', hasFile
-        ? { method: 'POST', body: data }
-        : { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(data).toString() });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = Object.fromEntries(new FormData(form));
+      if (data._honey) { onOk(); return; }
+      const url = form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/');
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(data)
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok || String(out.success) !== 'true') throw new Error(out.message || 'HTTP ' + res.status);
       onOk();
     } catch (err) {
       showStatus(statusEl, 'err', 'Sorry, something went wrong and your message was not sent. Please email info@xtrudemodels.com or call +973 3871 7298.');
@@ -363,16 +383,7 @@
       e.preventDefault();
       const bad = steps.findIndex((s) => !validate(s, false));
       if (bad !== -1) { go(bad); validate(steps[bad]); return; }
-      send(qf, status, () => {
-        const name = val('name').split(' ')[0];
-        const via = val('contact_by');
-        qf.hidden = true;
-        const done = $('#quote-done');
-        $('[data-name]', done).textContent = name ? ', ' + name : '';
-        $('[data-via]', done).textContent = via ? ' by ' + via.toLowerCase() : '';
-        done.hidden = false;
-        $('h2', done).focus();
-      });
+      post(qf, status);
     });
     go(0, false);
   }
